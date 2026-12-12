@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+import { waLink, igLink } from '../components/WhatsApp';
+const d = 0.012;
+const bbox = [site.mapLon - d, site.mapLat - d * 0.7, site.mapLon + d, site.mapLat + d * 0.7].join(',');
+---
+<Base title="Contact" description={`Contact ${site.name}: WhatsApp, email, phone and our office in Malé.`}>
+  <PageHero eyebrow="Contact" title="Say hello. We answer fast." lede="WhatsApp is quickest — we usually reply within the hour during office time. Or send the form and a planner will come back within one working day." >
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:28px" class="reveal">
+      <a class="btn btn--wa" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> Chat on WhatsApp</a>
+      <button class="btn" type="button" data-book>Book now</button>
+    </div>
+  </PageHero>
+  <section class="section" style="padding-top:32px">
+    <div class="wrap contact-grid">
+      <form class="form contact-form reveal" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-form data-provider={site.forms.provider} data-endpoint={site.forms.formspreeEndpoint}>
+        <input type="hidden" name="form-name" value="contact" />
+        <p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+        <h2 style="font-size:2rem">Send a message</h2>
+        <div class="form-row">
+          <label class="field"><span>Name</span><input name="name" required autocomplete="name" /></label>
+          <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
+        </div>
+        <label class="field"><span>WhatsApp number</span><input name="whatsapp" type="tel" autocomplete="tel" placeholder="+374 …" /></label>
+        <label class="field"><span>Message</span><textarea name="message" required placeholder="Tell us about your trip…"></textarea></label>
+        <div><button class="btn btn--solid" type="submit">Send message <Icon name="arrow" /></button></div>
+        <div class="form-status" role="status" aria-live="polite" tabindex="-1">
+          <h3>Message received — thank you!</h3>
+          <p>We'll reply within one working day. For anything urgent, WhatsApp is fastest.</p>
+          <a class="btn btn--wa btn--sm" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> Open WhatsApp</a>
+        </div>
+      </form>
+      <aside class="contact-info reveal">
+        <ul>
+          <li><Icon name="whatsapp" /><div><span class="eyebrow">WhatsApp</span><a href={waLink()} target="_blank" rel="noopener">Start a chat</a></div></li>
+          <li><Icon name="mail" /><div><span class="eyebrow">Email</span><a href={`mailto:${site.email}`}>{site.email}</a></div></li>
+          <li><Icon name="phone" /><div><span class="eyebrow">Phone</span><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></div></li>
+          <li><Icon name="instagram" /><div><span class="eyebrow">Instagram</span><a href={igLink()} target="_blank" rel="noopener">@{site.instagram}</a></div></li>
+          <li><Icon name="pin" /><div><span class="eyebrow">Office</span><address>{site.address.map((l) => <>{l}<br /></>)}</address></div></li>
+          <li><Icon name="clock" /><div><span class="eyebrow">Working hours</span>{site.hours.map(([a, b]) => <p>{a}: {b}</p>)}</div></li>
+        </ul>
+      </aside>
+    </div>
+    <div class="wrap" style="margin-top:56px">
+      <div class="map-frame reveal">
+        <iframe title={`Map: ${site.name} office`} loading="lazy" src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${site.mapLat},${site.mapLon}`}></iframe>
+        <a class="link-arrow map-link" href={`https://www.openstreetmap.org/?mlat=${site.mapLat}&mlon=${site.mapLon}#map=16/${site.mapLat}/${site.mapLon}`} target="_blank" rel="noopener">Open larger map</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style is:global>
+  .contact-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .contact-info ul { list-style: none; margin: 0; padding: 0; display: grid; }
+  .contact-info li { display: grid; grid-template-columns: 28px 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .contact-info li svg { width: 22px; height: 22px; color: var(--turq-deep); margin-top: 2px; }
+  .contact-info .eyebrow { display: block; color: var(--ink-soft); margin-bottom: 4px; }
+  .contact-info a { text-decoration: none; font-weight: 600; }
+  .contact-info address { font-style: normal; }
+  .contact-info p { margin: 0; }
+  .map-frame { position: relative; aspect-ratio: 21/8; background: var(--foam); }
+  .map-frame iframe { width: 100%; height: 100%; border: 0; filter: saturate(.7) hue-rotate(-10deg); }
+  .map-link { position: absolute; right: 16px; bottom: 16px; background: #fff; padding: 10px 14px; border: 0; }
+  @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } .map-frame { aspect-ratio: 4/3; } }
+</style>

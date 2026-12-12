@@ -1,0 +1,115 @@
+---
+/**
+ * Generative SVG cover art (original, no photos needed).
+ * Used wherever a `cover` image is not provided. Pass a `seed` for variation.
+ */
+interface Props { variant?: string; seed?: number | string; class?: string; label?: string }
+const { variant = 'lagoon', seed = 1, class: cls, label = '' } = Astro.props;
+
+let h = 2166136261;
+for (const c of String(seed) + variant) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+let s = h >>> 0;
+const rnd = () => { s = (Math.imul(s ^ (s >>> 15), 2246822507) + 0x6d2b79f5) >>> 0; return (s % 10000) / 10000; };
+const id = `a${(h >>> 0).toString(36)}${Math.floor(rnd() * 1e6).toString(36)}`;
+const R = (a: number, b: number) => a + rnd() * (b - a);
+
+// Wobbly closed blob path
+function blob(cx: number, cy: number, r: number, wob = 0.25, n = 14, sx = 1, sy = 1) {
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    const rr = r * (1 + R(-wob, wob));
+    return [cx + Math.cos(a) * rr * sx, cy + Math.sin(a) * rr * sy];
+  });
+  let d = `M${((pts[0][0] + pts[n - 1][0]) / 2).toFixed(1)},${((pts[0][1] + pts[n - 1][1]) / 2).toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], q = pts[(i + 1) % n];
+    d += ` Q${p[0].toFixed(1)},${p[1].toFixed(1)} ${((p[0] + q[0]) / 2).toFixed(1)},${((p[1] + q[1]) / 2).toFixed(1)}`;
+  }
+  return d + 'Z';
+}
+const ring = Array.from({ length: 9 }, (_, i) => {
+  const a = (i / 9) * Math.PI * 2 + R(-0.2, 0.2);
+  return { x: 200 + Math.cos(a) * 112, y: 150 + Math.sin(a) * 82, r: R(7, 18) };
+});
+const fish = Array.from({ length: 14 }, () => ({ x: R(40, 360), y: R(40, 200), s: R(0.5, 1.2), f: rnd() > 0.5 }));
+const corals = Array.from({ length: 12 }, (_, i) => ({ x: 10 + i * 34 + R(-10, 10), h: R(30, 80), c: ['#f28b6b', '#f5c26b', '#e86a8a', '#7fd3c4', '#c48ef0'][Math.floor(R(0, 5))] }));
+const villas = Array.from({ length: 6 }, (_, i) => ({ x: 40 + i * 52 + R(-4, 4) }));
+---
+<svg class={cls} viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : 'true'}>
+  <defs>
+    <linearGradient id={`${id}sky`} x1="0" y1="0" x2="0" y2="1">
+      {variant === 'sunset'
+        ? <><stop offset="0" stop-color="#3b4f86"/><stop offset="0.55" stop-color="#f0a07a"/><stop offset="1" stop-color="#ffd7a8"/></>
+        : <><stop offset="0" stop-color="#bfe2ef"/><stop offset="1" stop-color="#f5fbfc"/></>}
+    </linearGradient>
+    <linearGradient id={`${id}sea`} x1="0" y1="0" x2="0" y2="1">
+      {variant === 'sunset'
+        ? <><stop offset="0" stop-color="#d98a72"/><stop offset="1" stop-color="#2c3f6d"/></>
+        : <><stop offset="0" stop-color="#3cc6c4"/><stop offset="1" stop-color="#0f6fa8"/></>}
+    </linearGradient>
+    <linearGradient id={`${id}deep`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color={variant === 'manta' ? '#1f6f9a' : '#46c3c8'} />
+      <stop offset="1" stop-color={variant === 'manta' ? '#04142a' : '#0b4f80'} />
+    </linearGradient>
+    <radialGradient id={`${id}lag`} cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#8ee6dc"/><stop offset="0.6" stop-color="#2fbfc4"/><stop offset="1" stop-color="#0d5f97"/>
+    </radialGradient>
+    <linearGradient id={`${id}ray`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  {variant === 'atoll' && <>
+    <rect width="400" height="300" fill="#0c4f86" />
+    <path d={blob(200, 150, 128, 0.08, 18, 1, 0.78)} fill="#1aa0b8" />
+    <path d={blob(200, 150, 112, 0.06, 18, 1, 0.76)} fill="#57d3cf" />
+    <path d={blob(200, 150, 96, 0.08, 18, 1, 0.74)} fill="#2ab4c0" opacity="0.9" />
+    {ring.map((p) => <path d={blob(p.x, p.y, p.r, 0.3, 9, 1.6, 0.8)} fill="#f4ead6" />)}
+    {ring.slice(0, 5).map((p) => <circle cx={p.x} cy={p.y} r={p.r * 0.35} fill="#3f9b6a" />)}
+    <path d={blob(300, 70, 30, 0.2, 12, 1, 0.7)} fill="#2bb3bf" opacity="0.7" />
+  </>}
+
+  {(variant === 'lagoon' || variant === 'sandbank') && <>
+    <rect width="400" height="300" fill={`url(#${id}lag)`} />
+    <path d={blob(R(150, 250), R(120, 180), variant === 'sandbank' ? 70 : 52, 0.35, 12, 1.8, 0.55)} fill="#bff0e6" opacity="0.8" />
+    <path d={blob(R(160, 240), R(130, 170), variant === 'sandbank' ? 40 : 28, 0.3, 12, 2, 0.45)} fill="#f6eedd" />
+    {variant === 'lagoon' && <path d={blob(R(60, 120), R(60, 100), 40, 0.4, 10, 1, 0.8)} fill="#1a8fae" opacity="0.5" />}
+    {variant === 'sandbank' && <g transform="translate(200 150)"><rect x="-10" y="-7" width="20" height="14" fill="#fff" /><circle cx="-16" cy="0" r="3" fill="#ffd27a" /><circle cx="16" cy="0" r="3" fill="#ffd27a" /></g>}
+  </>}
+
+  {(variant === 'villa' || variant === 'sunset' || variant === 'island') && <>
+    <rect width="400" height="300" fill={`url(#${id}sky)`} />
+    {variant === 'sunset' && <circle cx={R(150, 260)} cy="175" r="30" fill="#ffe3b0" />}
+    <rect y="180" width="400" height="120" fill={`url(#${id}sea)`} />
+    {variant === 'island' && <>
+      <path d="M60 182 Q200 150 340 182 Z" fill="#f2e4c6" />
+      {[120, 165, 210, 255].map((x, i) => <g transform={`translate(${x} ${170 - i % 2 * 4})`}><path d={`M0 0 Q${4 + i} -30 ${2 + i} -52`} stroke="#5b4a35" stroke-width="3" fill="none" /><path d={`M${2 + i} -52 q-22 2 -30 14 M${2 + i} -52 q22 2 30 14 M${2 + i} -52 q-10 -12 -26 -12 M${2 + i} -52 q12 -12 26 -10`} stroke="#2f7a55" stroke-width="5" fill="none" stroke-linecap="round" /></g>)}
+    </>}
+    {variant !== 'island' && <>
+      <rect x="0" y="196" width="400" height="3" fill={variant === 'sunset' ? '#5a3b33' : '#8a6a48'} />
+      {villas.map((v) => <g transform={`translate(${v.x} 196)`} fill={variant === 'sunset' ? '#2a2235' : '#6b4f36'}>
+        <rect x="-3" y="0" width="2" height="16" /><rect x="15" y="0" width="2" height="16" />
+        <rect x="-6" y="-14" width="26" height="14" fill={variant === 'sunset' ? '#3a2e3f' : '#efe2c9'} />
+        <path d="M-10 -12 L7 -28 L24 -12 Z" />
+      </g>)}
+    </>}
+    {[0, 1, 2, 3].map((i) => <rect x={R(20, 360)} y={210 + i * 20} width={R(30, 90)} height="1.5" fill="#fff" opacity="0.35" />)}
+  </>}
+
+  {(variant === 'reef' || variant === 'manta') && <>
+    <rect width="400" height="300" fill={`url(#${id}deep)`} />
+    {[60, 150, 250, 330].map((x) => <path d={`M${x} 0 L${x + 40} 0 L${x + 110} 300 L${x + 50} 300 Z`} fill={`url(#${id}ray)`} opacity="0.5" />)}
+    {variant === 'reef' && <>
+      <path d="M0 260 Q100 230 200 250 T400 240 V300 H0 Z" fill="#d8c79f" opacity="0.8" />
+      {corals.map((c) => <path d={`M${c.x} 300 q-6 ${-c.h * 0.6} 4 ${-c.h} q10 ${c.h * 0.4} 6 ${c.h} q4 ${-c.h * 0.5} 12 ${-c.h * 0.7} q2 ${c.h * 0.5} -2 ${c.h * 0.7}Z`} fill={c.c} />)}
+      {fish.map((f) => <g transform={`translate(${f.x} ${f.y}) scale(${f.f ? -f.s : f.s} ${f.s})`} fill="#ffd36b"><path d="M0 0 q10 -7 20 0 q-10 7 -20 0z" /><path d="M20 0 l7 -5 v10z" /></g>)}
+    </>}
+    {variant === 'manta' && <>
+      <g transform={`translate(${R(170, 230)} ${R(120, 160)}) rotate(${R(-12, 12)})`} fill="#061a30" opacity="0.92">
+        <path d="M0 -14 C30 -18 70 -6 110 18 C70 14 40 22 12 28 L0 32 L-12 28 C-40 22 -70 14 -110 18 C-70 -6 -30 -18 0 -14Z" />
+        <path d="M0 30 Q2 60 -4 92" stroke="#061a30" stroke-width="2" fill="none" />
+      </g>
+      {fish.slice(0, 6).map((f) => <circle cx={f.x} cy={f.y} r={f.s} fill="#fff" opacity="0.5" />)}
+    </>}
+  </>}
+</svg>

@@ -1,0 +1,41 @@
+---
+/** Stylised (not to survey accuracy) map of the Maldives atoll chain with an optional pin. */
+interface Props { lat?: number; lon?: number; label?: string; pins?: { lat: number; lon: number; label: string; href?: string }[]; class?: string }
+const { lat, lon, label, pins = [], class: cls } = Astro.props;
+const LON0 = 72.3, LAT0 = 7.4, K = 100;
+const X = (lo: number) => (lo - LON0) * K;
+const Y = (la: number) => (LAT0 - la) * K;
+// [name, lat, lon, rx(deg), ry(deg)]
+const atolls: [string, number, number, number, number][] = [
+  ['Haa Alif', 6.95, 73.0, 0.22, 0.28], ['Haa Dhaalu', 6.6, 72.95, 0.2, 0.22], ['Shaviyani', 6.25, 73.15, 0.18, 0.22],
+  ['Noonu', 5.85, 73.35, 0.17, 0.25], ['Raa', 5.6, 72.95, 0.2, 0.32], ['Lhaviyani', 5.32, 73.55, 0.14, 0.18],
+  ['Baa', 5.12, 73.03, 0.2, 0.2], ['Kaafu North', 4.42, 73.5, 0.17, 0.3], ['Rasdhoo', 4.27, 72.99, 0.05, 0.05],
+  ['North Ari', 4.0, 72.85, 0.16, 0.25], ['Kaafu South', 3.95, 73.45, 0.12, 0.2], ['South Ari', 3.6, 72.85, 0.14, 0.2],
+  ['Vaavu', 3.45, 73.62, 0.15, 0.17], ['Faafu', 3.2, 72.95, 0.12, 0.16], ['Meemu', 2.95, 73.52, 0.15, 0.22],
+  ['Dhaalu', 2.85, 72.9, 0.13, 0.18], ['Thaa', 2.35, 73.05, 0.24, 0.24], ['Laamu', 1.95, 73.4, 0.16, 0.2],
+  ['Gaafu Alif', 0.75, 73.35, 0.3, 0.3], ['Gaafu Dhaalu', 0.35, 73.25, 0.28, 0.22], ['Fuvahmulah', -0.3, 73.43, 0.04, 0.05],
+  ['Addu', -0.63, 73.15, 0.08, 0.06],
+];
+const all = [...pins, ...(lat !== undefined && lon !== undefined ? [{ lat, lon, label: label ?? '' }] : [])];
+---
+<svg class={cls} viewBox="-30 -20 230 860" role="img" aria-label={`Map of the Maldives${label ? ' showing ' + label : ''}`}>
+  <rect x="-30" y="-20" width="230" height="860" fill="none" />
+  <g fill="none" stroke="#1aa0b8" stroke-width="2.2" opacity="0.55">
+    {atolls.map(([, la, lo, rx, ry]) => <ellipse cx={X(lo)} cy={Y(la)} rx={rx * K} ry={ry * K} />)}
+  </g>
+  <g fill="#8fe3d9" opacity="0.35">
+    {atolls.map(([, la, lo, rx, ry]) => <ellipse cx={X(lo)} cy={Y(la)} rx={rx * K * 0.8} ry={ry * K * 0.8} />)}
+  </g>
+  <circle cx={X(73.51)} cy={Y(4.175)} r="4" fill="#0b2238" />
+  <text x={X(73.51) + 9} y={Y(4.175) + 4} font-size="13" font-family="Archivo Variable, sans-serif" font-weight="700" fill="#0b2238">Malé</text>
+  <line x1="-20" x2="190" y1={Y(0)} y2={Y(0)} stroke="#0b2238" stroke-dasharray="3 5" opacity="0.35" />
+  <text x="-20" y={Y(0) - 6} font-size="11" font-family="Archivo Variable, sans-serif" fill="#0b2238" opacity="0.6" letter-spacing="2">EQUATOR</text>
+  {all.map((p) => {
+    const g = <g class="map-pin">
+      <circle cx={X(p.lon)} cy={Y(p.lat)} r="16" fill="#22b8bd" opacity="0.25"><animate attributeName="r" values="10;22;10" dur="3s" repeatCount="indefinite" /></circle>
+      <circle cx={X(p.lon)} cy={Y(p.lat)} r="7" fill="#0b2238" stroke="#fff" stroke-width="2.5" />
+      {p.label && <text x={X(p.lon) + (p.lon > 73.2 ? -14 : 14)} text-anchor={p.lon > 73.2 ? 'end' : 'start'} y={Y(p.lat) + 5} font-size="15" font-family="Archivo Variable, sans-serif" font-weight="800" fill="#0b2238" letter-spacing="1">{p.label.toUpperCase()}</text>}
+    </g>;
+    return 'href' in p && p.href ? <a href={p.href}>{g}</a> : g;
+  })}
+</svg>

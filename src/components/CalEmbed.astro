@@ -1,0 +1,76 @@
+---
+// Cal.com inline booking calendar. Set `cal.link` in src/data/site.json to your
+// Cal.com "username/event-slug" (e.g. "blueatoll/intro-call") to switch it on.
+// The embed script loads only when the section scrolls near the viewport.
+import site from '../data/site.json';
+import Icon from './Icon.astro';
+
+const link = site.cal.link.trim().replace(/^https?:\/\/(app\.)?cal\.com\//, '').replace(/^\/|\/$/g, '');
+---
+{link ? (
+  <section class="section cal-section" id="schedule">
+    <div class="wrap">
+      <div class="cal-head reveal">
+        <span class="eyebrow" style="color:var(--turq-deep)"><Icon name="calendar" /> Schedule a call</span>
+        <h2>{site.cal.title}</h2>
+        <p class="muted">{site.cal.lede}</p>
+      </div>
+      <div class="cal-frame" data-cal-inline data-cal-link={link}>
+        <noscript><a class="btn" href={`https://cal.com/${link}`}>Open the booking calendar</a></noscript>
+        <a class="cal-fallback link-arrow" href={`https://cal.com/${link}`} target="_blank" rel="noopener">Calendar not loading? Open it on cal.com</a>
+      </div>
+    </div>
+  </section>
+) : import.meta.env.DEV && (
+  <section class="section" id="schedule"><div class="wrap"><p class="muted">[dev only] Cal.com calendar is off — set <code>cal.link</code> in src/data/site.json.</p></div></section>
+)}
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-cal-inline]');
+  if (el) {
+    const load = () => {
+      // Official Cal.com embed loader (https://cal.com/docs/embed)
+      (function (C: any, A: string, L: string) {
+        const p = (a: any, ar: any) => a.q.push(ar);
+        const d = C.document;
+        C.Cal = C.Cal || function () {
+          const cal = C.Cal; const ar = arguments;
+          if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement('script')).src = A; cal.loaded = true; }
+          if (ar[0] === L) {
+            const api: any = function () { p(api, arguments); };
+            const namespace = ar[1]; api.q = api.q || [];
+            if (typeof namespace === 'string') { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ['initNamespace', namespace]); }
+            else p(cal, ar);
+            return;
+          }
+          p(cal, ar);
+        };
+      })(window, 'https://app.cal.com/embed/embed.js', 'init');
+      const Cal = (window as any).Cal;
+      Cal('init', 'site', { origin: 'https://app.cal.com' });
+      Cal.ns.site('inline', { elementOrSelector: el, calLink: el.dataset.calLink, config: { layout: 'month_view' } });
+      Cal.ns.site('ui', {
+        theme: 'light',
+        hideEventTypeDetails: false,
+        layout: 'month_view',
+        cssVarsPerTheme: { light: { 'cal-brand': '#0e8f9c' }, dark: { 'cal-brand': '#22b8bd' } },
+      });
+    };
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+    }, { rootMargin: '600px 0px' });
+    io.observe(el);
+  }
+</script>
+
+<style is:global>
+  .cal-section { padding-top: 32px; }
+  .cal-head { max-width: 60ch; margin-bottom: 28px; }
+  .cal-head .eyebrow { display: inline-flex; align-items: center; gap: 8px; }
+  .cal-head .eyebrow svg { width: 18px; height: 18px; }
+  .cal-head h2 { margin: 10px 0 12px; }
+  .cal-frame { position: relative; min-height: 640px; background: var(--mist); border: 1px solid var(--line); overflow: auto; }
+  .cal-fallback { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .cal-frame iframe ~ .cal-fallback, .cal-frame:has(iframe) .cal-fallback { display: none; }
+  @media (max-width: 860px) { .cal-frame { min-height: 760px; } }
+</style>

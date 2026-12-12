@@ -1,0 +1,107 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import MaldivesMap from '../../components/MaldivesMap.astro';
+import Icon from '../../components/Icon.astro';
+import site from '../../data/site.json';
+import { waLink } from '../../components/WhatsApp';
+
+export async function getStaticPaths() {
+  const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+  return guides.map((g) => ({ params: { slug: g.id }, props: { g, others: guides.filter((x) => x.id !== g.id) } }));
+}
+const { g, others } = Astro.props;
+const { Content } = await render(g);
+const d = g.data;
+const dms = (v: number, pos: string, neg: string) => { const a = Math.abs(v); const deg = Math.floor(a); const min = Math.round((a - deg) * 60); return `${deg}°${String(min).padStart(2, '0')}′${v >= 0 ? pos : neg}`; };
+---
+<Base bodyClass="hero-dark" title={`${d.title} guide`} description={`${d.title}: ${d.summary} Best season, things to do and where to stay.`}>
+  <header class="guide-hero">
+    <div class="guide-hero-art"><Cover cover={d.cover} art={d.art} seed={g.id} alt={d.title} eager /></div>
+    <div class="wrap guide-hero-text">
+      <a class="link-arrow" href="/guides" style="font-size:.66rem">← All guides</a>
+      <p class="eyebrow" style="margin:28px 0 14px">{d.region} · {dms(d.lat, 'N', 'S')} {dms(d.lon, 'E', 'W')}</p>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.summary}</p>
+    </div>
+  </header>
+
+  <section class="wrap facts-bar">
+    <div><span class="eyebrow"><Icon name="sun" /> Best season</span><p>{d.bestSeason}</p></div>
+    <div><span class="eyebrow"><Icon name="plane" /> Getting there</span><p>{d.transfer}</p></div>
+    <div><span class="eyebrow"><Icon name="pin" /> Position</span><p>{dms(d.lat, 'N', 'S')} · {dms(d.lon, 'E', 'W')}</p></div>
+  </section>
+
+  <section class="section" style="padding-top:56px">
+    <div class="wrap guide-body">
+      <div>
+        <div class="prose"><Content /></div>
+        <h2 style="margin-top:56px">What to do</h2>
+        <ul class="todo">{d.highlights.map((h) => <li>{h}</li>)}</ul>
+        <h2 style="margin-top:56px">Where to stay</h2>
+        <div class="grid grid-3">
+          {d.stay.map((s) => <div class="stay"><h3>{s.name}</h3><p class="muted">{s.note}</p></div>)}
+        </div>
+        <div class="guide-cta">
+          <div><h3>Want a shortlist for {d.title}?</h3><p class="muted">We'll send three resorts that fit your dates and budget.</p></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn--solid" type="button" data-book>Book now</button>
+            <a class="btn btn--wa" href={waLink(`Hello ${site.name}! I'm interested in ${d.title}.`)} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+          </div>
+        </div>
+      </div>
+      <aside class="guide-map">
+        <MaldivesMap lat={d.lat} lon={d.lon} label={d.title.replace(' Atoll', '')} />
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--mist">
+    <div class="wrap">
+      <div class="section-head"><h2>More guides</h2><a class="link-arrow" href="/guides">All guides</a></div>
+      <div class="grid grid-2">
+        {others.map((o) => (
+          <article class="card">
+            <div class="card-media"><Cover cover={o.data.cover} art={o.data.art} seed={o.id} alt={o.data.title} /></div>
+            <div class="card-body"><span class="eyebrow" style="color:var(--turq-deep)">{o.data.region}</span><h3><a class="stretched" href={`/guides/${o.id}`} style="text-decoration:none">{o.data.title}</a></h3><p>{o.data.summary}</p></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+<style is:global>
+  .guide-hero { position: relative; min-height: 78vh; display: flex; align-items: flex-end; color: #fff; overflow: hidden; }
+  .guide-hero-art { position: absolute; inset: 0; }
+  .guide-hero-art > * { width: 100%; height: 100%; object-fit: cover; }
+  .guide-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,20,39,.35) 0%, rgba(5,20,39,0) 30%, rgba(5,20,39,.7) 100%); }
+  .guide-hero-text { position: relative; z-index: 1; padding-top: calc(var(--header-h) + 40px); padding-bottom: 64px; }
+  .guide-hero h1 { font-size: clamp(3rem, 8vw, 6.4rem); }
+  .guide-hero .lede { font-size: 1.25rem; max-width: 46ch; opacity: .92; }
+  .facts-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: -1px; border-bottom: 1px solid var(--line); }
+  .facts-bar > div { padding: 28px 24px 24px 0; }
+  .facts-bar > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+  .facts-bar .eyebrow { display: flex; align-items: center; gap: 8px; color: var(--turq-deep); }
+  .facts-bar svg { width: 18px; height: 18px; }
+  .facts-bar p { margin: 8px 0 0; }
+  .guide-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: clamp(32px, 6vw, 96px); }
+  .guide-map { position: sticky; top: calc(var(--header-h) + 24px); align-self: start; background: var(--mist); padding: 18px; }
+  .guide-map svg { max-height: calc(100vh - var(--header-h) - 80px); width: 100%; }
+  .todo { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+  .todo li { padding: 16px 0 16px 40px; border-bottom: 1px solid var(--line); position: relative; font-size: 1.05rem; }
+  .todo li::before { content: ''; position: absolute; left: 0; top: 50%; width: 24px; height: 1.5px; background: var(--turq-deep); }
+  .stay { padding: 24px; border: 1px solid var(--line); }
+  .stay h3 { font-size: 1.3rem; }
+  .guide-cta { margin-top: 56px; padding: 32px; background: var(--deep); color: #fff; display: flex; gap: 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+  .guide-cta h3 { margin: 0 0 6px; }
+  .guide-cta p { margin: 0; color: rgba(255,255,255,.75) !important; }
+  .guide-cta .btn--solid { background: #fff; color: var(--ink); border-color: #fff; }
+  @media (max-width: 900px) {
+    .guide-body { grid-template-columns: 1fr; }
+    .guide-map { position: relative; top: 0; display: flex; justify-content: center; }
+    .guide-map svg { max-height: 380px; width: auto; }
+    .facts-bar { grid-template-columns: 1fr; }
+    .facts-bar > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>

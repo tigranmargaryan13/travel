@@ -1,0 +1,58 @@
+---
+import site from '../data/site.json';
+import services from '../data/services.json';
+import tours from '../data/tours.json';
+import Icon from './Icon.astro';
+import { waLink } from './WhatsApp';
+---
+<div class="modal" id="booking" data-modal role="dialog" aria-modal="true" aria-labelledby="booking-title" aria-hidden="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel">
+    <button class="icon-btn modal-close" type="button" data-close aria-label="Close"><Icon name="close" /></button>
+    <span class="eyebrow" style="color:var(--turq-deep)">Book now</span>
+    <h2 id="booking-title">Plan your descent</h2>
+    <div class="modal-alt">
+      <p>Prefer WhatsApp? Most of our guests do.</p>
+      <a class="btn btn--wa btn--sm" href={waLink()} target="_blank" rel="noopener" data-wa-modal><Icon name="whatsapp" /> Chat with us</a>
+    </div>
+    <form class="form" name="booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-form data-provider={site.forms.provider} data-endpoint={site.forms.formspreeEndpoint}>
+      <input type="hidden" name="form-name" value="booking" />
+      <p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+      <div class="form-row">
+        <label class="field"><span>Name</span><input name="name" required autocomplete="name" /></label>
+        <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
+      </div>
+      <div class="form-row">
+        <label class="field"><span>Phone / WhatsApp</span><input name="phone" type="tel" required autocomplete="tel" placeholder="+374 …" /></label>
+        <label class="field"><span>Budget range</span>
+          <select name="budget">
+            <option>Under $3,000</option><option>$3,000 – $6,000</option><option selected>$6,000 – $12,000</option><option>$12,000 – $25,000</option><option>$25,000+</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="field"><span>Arrival</span><input name="arrival" type="date" required /></label>
+        <label class="field"><span>Departure</span><input name="departure" type="date" required /></label>
+        <label class="field"><span>Adults</span><input name="adults" type="number" min="1" max="20" value="2" required /></label>
+        <label class="field"><span>Children</span><input name="children" type="number" min="0" max="20" value="0" /></label>
+      </div>
+      <label class="field"><span>Service or package</span>
+        <select name="service" data-service-select>
+          <option value="Not sure yet">Not sure yet — advise me</option>
+          <optgroup label="Services">{services.map((s) => <option>{s.title}</option>)}</optgroup>
+          <optgroup label="Featured journeys">{tours.map((t) => <option>{t.title}</option>)}</optgroup>
+        </select>
+      </label>
+      <label class="field"><span>Message</span><textarea name="message" placeholder="Occasion, resort ideas, must-haves…"></textarea></label>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn--solid" type="submit">Send request <Icon name="arrow" /></button>
+        <small class="muted">We reply within one working day.</small>
+      </div>
+      <div class="form-status" role="status" aria-live="polite" tabindex="-1">
+        <h3>Thank you — your request is on its way.</h3>
+        <p>A {site.name} planner will reply within one working day with resort options and prices. Want to talk sooner?</p>
+        <a class="btn btn--wa btn--sm" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> Continue on WhatsApp</a>
+      </div>
+    </form>
+  </div>
+</div>

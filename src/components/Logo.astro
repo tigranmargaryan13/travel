@@ -1,0 +1,20 @@
+---
+import site from '../data/site.json';
+interface Props { showText?: boolean; href?: string }
+const { showText = true, href = '/' } = Astro.props;
+// Bold square wordmark: the agency name stacked inside a square. Change `name` in site.json.
+const words = site.name.toUpperCase().split(/\s+/).slice(0, 3);
+const size = words.length > 2 ? 21 : 26;
+const longest = Math.max(...words.map((w) => w.length));
+const fs = Math.min(size, 76 / (longest * 0.8));
+---
+<a class="logo" href={href} aria-label={`${site.name} — home`}>
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <rect x="3" y="3" width="94" height="94" fill="none" stroke="currentColor" stroke-width="6" />
+    {words.map((w, i) => (
+      <text x="11" y={30 + i * (fs * 1.02) + (words.length === 1 ? 20 : 0)} font-family="Archivo Variable, Arial, sans-serif" font-weight="900" font-size={fs} letter-spacing="0.5" fill="currentColor">{w}</text>
+    ))}
+    <path d="M11 84 q7-6 14 0 t14 0 t14 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+  </svg>
+  {showText && <span class="logo-text">{site.name}</span>}
+</a>

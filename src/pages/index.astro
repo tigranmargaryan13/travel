@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Art from '../components/Art.astro';
+import Logo from '../components/Logo.astro';
+import site from '../data/site.json';
+import tours from '../data/tours.json';
+import journey from '../data/journey.json';
+import manifest from '../../public/journey/manifest.json';
+import { waLink } from '../components/WhatsApp';
+import '../styles/journey.css';
+
+const chapters = journey.chapters;
+const story = chapters.slice(0, -1);
+const fmtReadout = (r: { type: string; value: number | string }) =>
+  r.type === 'alt' ? (Number(r.value) === 0 ? '0 m' : `${Number(r.value).toLocaleString('en-US')} m`) : String(r.value);
+
+// scenes on the chapter timeline: chapter i owns [i - 0.3, i + 0.7], so cross-fades happen
+// between chapters (while the text is fading), never while a chapter is resting on screen
+const SHIFT = 0.3;
+const scenes = chapters.flatMap((ch, i) => ch.scenes.map((sc, k) => ({
+  ...sc,
+  start: Math.max(0, i - SHIFT + k / ch.scenes.length),
+  end: i - SHIFT + (k + 1) / ch.scenes.length,
+  duration: (manifest as Record<string, { duration?: number }>)[sc.id]?.duration ?? 0,
+})));
+const media = (id: string, suf: string) => `/journey/${id}${suf}`;
+---
+<Base scene bodyClass="tone-light" title="Fly into the Maldives" description={`${site.name} — a Maldives travel agency. Fly in, land on the lagoon, walk the jetty, watch the surf and the sunset — then plan resort stays, honeymoons, surf and dive trips with us.`}>
+  <link slot="head" rel="preload" as="image" href={media(scenes[0].id, '.jpg')} media="(min-aspect-ratio: 1/1)" />
+  <link slot="head" rel="preload" as="image" href={media(scenes[0].id, '-m.jpg')} media="(max-aspect-ratio: 1/1)" />
+
+  <div class="stage" aria-hidden="true">
+    {scenes.map((sc, i) => (
+      <div class={`layer layer--${sc.type}`} data-layer data-id={sc.id} data-type={sc.type} data-start={sc.start} data-end={sc.end}
+           data-duration={sc.duration} data-zoom={'zoom' in sc ? JSON.stringify(sc.zoom) : undefined} style={i === 0 ? 'opacity:1' : undefined}>
+        <picture>
+          <source media="(max-aspect-ratio: 1/1)" srcset={media(sc.id, '-m.jpg')} />
+          <img src={media(sc.id, '.jpg')} alt="" decoding="async" loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'}
+               style={'origin' in sc ? `transform-origin:${sc.origin}` : undefined} />
+        </picture>
+        {sc.type !== 'image' && <video muted playsinline preload="none" disablepictureinpicture tabindex="-1" loop={sc.type === 'loop'}></video>}
+      </div>
+    ))}
+    <div class="stage-shade"></div>
+  </div>
+
+  <div class="loader" data-loader role="status" aria-live="polite">
+    <div class="loader-inner">
+      <Logo showText={false} />
+      <p class="loader-status" data-loader-status>Boarding…</p>
+      <div class="loader-track"><span data-loader-bar></span></div>
+    </div>
+  </div>
+
+  <aside class="rail" aria-label="Journey progress">
+    <span class="rail-end"><Icon name="plane" /></span>
+    <div class="rail-track">
+      <span class="rail-water"><Icon name="wave" /></span>
+      {chapters.map((c, i) => (
+        <button class="rail-tick" type="button" data-rail-tick={i} style={`--i:${i}`} aria-label={`Go to ${String(i).padStart(2, '0')} ${c.title}`}><span>{String(i).padStart(2, '0')}</span></button>
+      ))}
+      <div class="rail-marker" data-rail-marker>
+        <span class="rail-dot"></span>
+        <span class="rail-readout"><small data-rail-label>Altitude</small><b data-rail-value>{fmtReadout(chapters[0].readout)}</b></span>
+      </div>
+    </div>
+    <span class="rail-end"><Icon name="sun" /></span>
+  </aside>
+
+  <div class="markers" aria-hidden="true">
+    {story.map((c, i) => c.marker && (
+      <div class="marker" data-marker={i} style={`left:${c.marker.x}%;top:${c.marker.y}%`}><i></i><span><small>{c.marker.label}</small>{c.marker.value}</span></div>
+    ))}
+  </div>
+
+  <button class="cue" type="button" data-cue><span>Scroll to fly in</span><i></i></button>
+  <div class="scene-controls">
+    <button class="ctrl" type="button" data-sound aria-pressed="false" aria-label="Ambient sound"><Icon name="sound-off" class="i-off" /><Icon name="sound-on" class="i-on" /><span>Sound</span></button>
+    <button class="ctrl resurface" type="button" data-resurface><Icon name="up" /><span>Back to the sky</span></button>
+  </div>
+
+  <div class="descent" data-descent>
+    {story.map((c, i) => (
+      <section class={`chapter chapter--${c.pos}`} id={c.id} data-chapter aria-labelledby={`${c.id}-t`} style={`height:${c.height}vh`}>
+        <div class="chapter-sticky">
+          <div class="chapter-text" data-chapter-text>
+            <p class="chapter-meta"><span class="num">{String(i).padStart(2, '0')}</span><span class="bar"></span><span>{fmtReadout(c.readout)}</span></p>
+            {i === 0
+              ? <h1 id={`${c.id}-t`}>{c.title}<span class="visually-hidden"> — fly into the Maldives with {site.name}</span></h1>
+              : <h2 id={`${c.id}-t`}>{c.title}</h2>}
+            <p class="chapter-line">{c.line}</p>
+            {i === 0 && <p class="chapter-kicker">{site.name} · Maldives travel, from the window seat to the sunset</p>}
+          </div>
+        </div>
+      </section>
+    ))}
+    <section class="chapter journey" id="journey" data-chapter aria-labelledby="journey-t">
+      <div class="wrap">
+        <p class="chapter-meta" data-reveal><span class="num">06</span><span class="bar"></span><span>Your journey</span></p>
+        <h2 id="journey-t" data-reveal>Your Journey</h2>
+        <p class="chapter-line" data-reveal>You've seen the way in. Now let us plan yours — flights, the seaplane, the right island and the right villa.</p>
+        <div class="tour-grid">
+          {tours.map((t, i) => (
+            <article class="tour" data-reveal>
+              <div class="tour-media"><Art variant={t.art} seed={i + 3} label={t.title} /></div>
+              <div class="tour-body">
+                <span class="eyebrow">{t.kicker}</span>
+                <h3>{t.title}</h3>
+                <p>{t.text}</p>
+                <div class="tour-foot">
+                  <span class="tour-price"><b>{t.nights} nights</b> · {t.price}</span>
+                  <button class="btn btn--light btn--sm" type="button" data-book={t.title}>Book now</button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div class="journey-cta" data-reveal>
+          <button class="btn btn--light" type="button" data-book>Book now <Icon name="arrow" /></button>
+          <a class="btn btn--wa" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp us</a>
+          <a class="link-arrow" href="/services">All services <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="application/json" id="journey-data" set:html={JSON.stringify(chapters.map((c) => ({ readout: c.readout })))} />
+</Base>
+
+<script>
+  import '../scripts/journey/index';
+</script>

@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Art from '../components/Art.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+import team from '../data/team.json';
+const years = new Date().getFullYear() - site.foundedYear;
+const stats = [
+  { v: `${years}+`, l: 'Years planning Maldives trips' },
+  { v: '6,800+', l: 'Guests travelled with us' },
+  { v: '120', l: 'Partner resorts & liveaboards' },
+  { v: '4.9/5', l: 'Average guest rating' },
+];
+const why = [
+  { i: 'compass', t: 'We have been there', d: 'Every resort we recommend has been visited by our team — we know which villas get the sunset and which reef is worth the swim.' },
+  { i: 'whatsapp', t: 'One chat, start to finish', d: 'A single planner on WhatsApp from first idea to the transfer home, in English, Russian or Armenian.' },
+  { i: 'heart', t: 'Fair, transparent pricing', d: 'Direct contracts with resorts mean partner rates, no hidden fees and honest advice on when to go.' },
+  { i: 'mask', t: 'Ocean-first', d: 'We favour resorts with coral restoration, marine biologists and real house reefs.' },
+];
+const gallery = ['atoll', 'villa', 'sunset', 'reef', 'sandbank', 'manta'];
+---
+<Base title="About us" description={`The story, team and promise behind ${site.name}, a Maldives travel agency founded in ${site.foundedYear}.`}>
+  <PageHero eyebrow="About" title="We live by the lagoon." lede={`${site.name} began in ${site.foundedYear} with one boat, one phone and a habit of saying “let me show you the reef first.” Today we plan journeys across the whole archipelago — still from the water's edge.`} />
+
+  <section class="section">
+    <div class="wrap grid grid-2" style="align-items:center">
+      <div class="reveal">
+        <span class="section-num">01 — Our story</span>
+        <h2>From a dive shop in Malé to a hundred islands.</h2>
+        <p class="muted">Our founder grew up between Malé and Baa Atoll, guiding divers before most of today's resorts existed. Guests kept asking the same question: <em>where should we stay?</em> {site.name} is our answer — a small team that matches travellers with the right island, not just the most expensive one.</p>
+        <p class="muted">We still scout resorts in person every season, swim their house reefs and test their transfers, so the advice you get is first-hand.</p>
+      </div>
+      <div class="reveal" style="aspect-ratio:4/3;overflow:hidden"><Art variant="island" seed="story" label="Palm-fringed island at the water's edge" /></div>
+    </div>
+  </section>
+
+  <section class="section section--deep">
+    <div class="wrap">
+      <div class="grid grid-4">
+        {stats.map((s) => <div class="stat reveal"><b>{s.v}</b><span class="muted">{s.l}</span></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><span class="section-num">02 — Why travel with us</span><h2>Four promises we keep.</h2></div></div>
+      <div class="grid grid-4">
+        {why.map((w) => (
+          <div class="reveal why">
+            <Icon name={w.i} />
+            <h3>{w.t}</h3>
+            <p class="muted">{w.d}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--mist">
+    <div class="wrap">
+      <div class="section-head"><div><span class="section-num">03 — The team</span><h2>The people on the other end of the chat.</h2></div></div>
+      <div class="grid grid-4">
+        {team.map((m, i) => (
+          <article class="card reveal">
+            <div class="card-media team-media"><Art variant={['lagoon', 'reef', 'sunset', 'atoll'][i % 4]} seed={m.name} /><span class="initials">{m.initials}</span></div>
+            <div class="card-body"><span class="eyebrow" style="color:var(--turq-deep)">{m.role}</span><h3>{m.name}</h3><p>{m.bio}</p></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><div><span class="section-num">04 — Gallery</span><h2>Field notes from the atolls.</h2></div><a class="link-arrow" href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener">More on Instagram <Icon name="arrow" /></a></div>
+      <div class="gallery">
+        {gallery.map((g, i) => <figure class="reveal"><Art variant={g} seed={`g${i}`} label={`${g} illustration`} /></figure>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep">
+    <div class="wrap" style="text-align:center">
+      <h2 class="reveal">Ready when you are.</h2>
+      <p class="muted reveal" style="max-width:44ch;margin:0 auto 28px">Tell us your dates and who's travelling. We'll come back with three islands that fit — and why.</p>
+      <button class="btn btn--light reveal" type="button" data-book>Book now</button>
+    </div>
+  </section>
+</Base>
+<style is:global>
+  .why svg { width: 34px; height: 34px; color: var(--turq-deep); margin-bottom: 18px; }
+  .team-media { position: relative; aspect-ratio: 1; }
+  .initials { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-size: 3.6rem; color: #fff; text-shadow: 0 4px 30px rgba(5,20,39,.35); }
+  .gallery { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 220px; }
+  .gallery figure { margin: 0; overflow: hidden; }
+  .gallery figure:nth-child(1) { grid-row: span 2; }
+  .gallery figure:nth-child(5) { grid-column: span 2; }
+  .gallery svg { width: 100%; height: 100%; transition: transform 1.2s var(--ease); }
+  .gallery figure:hover svg { transform: scale(1.05); }
+  @media (max-width: 700px) { .gallery { grid-template-columns: 1fr 1fr; grid-auto-rows: 150px; } .gallery figure:nth-child(5) { grid-column: span 1; } }
+</style>

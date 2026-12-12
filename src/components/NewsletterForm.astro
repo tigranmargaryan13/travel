@@ -1,0 +1,13 @@
+---
+import site from '../data/site.json';
+interface Props { id?: string; light?: boolean }
+const { id = 'newsletter', light = false } = Astro.props;
+---
+<form class="newsletter form" name="newsletter" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-form data-provider={site.forms.provider} data-endpoint={site.forms.formspreeEndpoint} style={light ? 'color:#fff' : undefined}>
+  <input type="hidden" name="form-name" value="newsletter" />
+  <p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+  <label class="visually-hidden" for={`${id}-email`}>Email address</label>
+  <input id={`${id}-email`} type="email" name="email" placeholder="Your email" required autocomplete="email" />
+  <button class={`btn ${light ? 'btn--light' : 'btn--solid'}`} type="submit">Subscribe</button>
+  <div class="form-status" role="status" aria-live="polite"><strong>You're on the list.</strong> The next issue of {site.name} Monthly lands in your inbox soon.</div>
+</form>

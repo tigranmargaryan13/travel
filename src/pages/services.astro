@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import site from '../data/site.json';
+import services from '../data/services.json';
+import { waLink } from '../components/WhatsApp';
+---
+<Base title="Services" description={`Resort stays, honeymoons, diving trips, family holidays, seaplane transfers, visa help and private yachts — every Maldives service ${site.name} offers.`}>
+  <PageHero eyebrow="Services" title="Everything between the runway and the reef." lede="Pick one service or let us handle all of it. Every booking comes with a personal planner on WhatsApp." />
+  <section class="section">
+    <div class="wrap">
+      <div class="grid grid-3">
+        {services.map((s, i) => (
+          <article class="card service reveal" id={s.id}>
+            <div class="card-body">
+              <div class="service-top"><span class="service-icon"><Icon name={s.icon} /></span><span class="section-num">{String(i + 1).padStart(2, '0')}</span></div>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              <span class="eyebrow" style="color:var(--turq-deep);margin-top:6px">{s.from}</span>
+              <div class="card-foot">
+                <button class="btn btn--sm" type="button" data-book={s.title}>Ask about this</button>
+                <a class="btn btn--wa btn--sm" href={waLink(`Hello ${site.name}! I'd like to ask about: ${s.title}.`)} target="_blank" rel="noopener" aria-label={`Ask about ${s.title} on WhatsApp`}><Icon name="whatsapp" /> WhatsApp</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section section--mist">
+    <div class="wrap grid grid-2" style="align-items:center">
+      <div class="reveal"><span class="section-num">How it works</span><h2>Three messages to the Maldives.</h2></div>
+      <ol class="steps reveal">
+        <li><b>Tell us the dream.</b> Dates, budget, who's coming, what “perfect” means to you.</li>
+        <li><b>Choose from three islands.</b> We send a shortlist with honest pros and cons and real prices.</li>
+        <li><b>Pack.</b> We book resort, flights, transfers and extras — and stay on WhatsApp throughout.</li>
+      </ol>
+    </div>
+  </section>
+</Base>
+<style is:global>
+  .service-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .service-icon { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--foam); color: var(--turq-deep); }
+  .service-icon svg { width: 28px; height: 28px; }
+  .service .section-num { margin: 0; }
+  .steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 24px; }
+  .steps li { counter-increment: s; padding-left: 64px; position: relative; color: var(--ink-soft); }
+  .steps li::before { content: '0' counter(s); position: absolute; left: 0; top: -6px; font-family: var(--serif); font-size: 2.2rem; color: var(--turq-deep); }
+  .steps b { display: block; color: var(--ink); font-size: 1.1rem; }
+</style>

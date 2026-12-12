@@ -1,0 +1,16 @@
+---
+interface Props { eyebrow: string; title: string; lede?: string }
+const { eyebrow, title, lede } = Astro.props;
+---
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow reveal">{eyebrow}</p>
+    <h1 class="reveal">{title}</h1>
+    {lede && <p class="lede reveal">{lede}</p>}
+    <slot />
+  </div>
+  <svg class="hero-waves" viewBox="0 0 2880 120" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="currentColor" d="M0 70 C240 30 480 30 720 70 S1200 110 1440 70 S1920 30 2160 70 S2640 110 2880 70 V120 H0Z" />
+    <path fill="#fff" d="M0 90 C240 60 480 60 720 90 S1200 120 1440 90 S1920 60 2160 90 S2640 120 2880 90 V120 H0Z" />
+  </svg>
+</section>

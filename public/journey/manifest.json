@@ -1,0 +1,40 @@
+{
+  "arrival-clouds": {
+    "type": "video",
+    "duration": 17
+  },
+  "atolls-island": {
+    "type": "video",
+    "duration": 5.6
+  },
+  "atolls-approach": {
+    "type": "video",
+    "duration": 11.8
+  },
+  "landing-arrive": {
+    "type": "video",
+    "duration": 12.7
+  },
+  "landing-guests": {
+    "type": "video",
+    "duration": 12.2
+  },
+  "island-jetty": {
+    "type": "image"
+  },
+  "island-villa": {
+    "type": "image"
+  },
+  "surf-wave": {
+    "type": "video",
+    "duration": 21
+  },
+  "sunset-palms": {
+    "type": "video",
+    "duration": 17
+  },
+  "journey-lagoon": {
+    "type": "loop",
+    "duration": 13.4
+  }
+}

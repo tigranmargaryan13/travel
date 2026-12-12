@@ -1,0 +1,8 @@
+---
+import Art from './Art.astro';
+interface Props { cover?: string; art: string; seed: string; alt: string; eager?: boolean }
+const { cover, art, seed, alt, eager = false } = Astro.props;
+---
+{cover
+  ? <img src={cover} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" width="1200" height="900" />
+  : <Art variant={art} seed={seed} label={alt} />}

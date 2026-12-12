@@ -1,0 +1,28 @@
+{
+  "name": "Blue Atoll",
+  "tagline": "Maldives travel, curated from the sky to the reef.",
+  "url": "https://example.com",
+  "description": "Blue Atoll is a Maldives travel agency: resort stays, honeymoons, diving trips, seaplane transfers and private yacht excursions, planned by people who live by the lagoon.",
+  "whatsapp": "9600000000",
+  "whatsappMessage": "Hello Blue Atoll! I'd like to plan a trip to the Maldives.",
+  "instagram": "blueatoll.travel",
+  "email": "hello@example.com",
+  "phone": "+960 000 0000",
+  "address": ["Boduthakurufaanu Magu", "Malé 20026", "Republic of Maldives"],
+  "mapLat": 4.1755,
+  "mapLon": 73.5093,
+  "hours": [
+    ["Sat – Thu", "09:00 – 18:00 (GMT+5)"],
+    ["Friday", "WhatsApp only"]
+  ],
+  "cal": {
+    "link": "",
+    "title": "Book a free video call",
+    "lede": "Pick a time that suits you — 20 minutes with a planner to talk dates, resorts and budget. No obligation."
+  },
+  "forms": {
+    "provider": "netlify",
+    "formspreeEndpoint": ""
+  },
+  "foundedYear": 2014
+}

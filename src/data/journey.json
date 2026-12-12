@@ -1,0 +1,49 @@
+{
+  "_help": "Homepage journey. Each chapter has text + one or more scenes. `source` is the original file (relative to the project root); run `npm run media` after changing sources. `trim` = [start, end] seconds used from a clip. `focus` = horizontal focus (0 = left, 1 = right) used for the phone crop. `zoom` = start/end scale for photos (slow 'walking' move).",
+  "sourceDir": "Maldives Surf Chapters",
+  "chapters": [
+    {
+      "id": "arrival", "title": "Arrival", "line": "Somewhere over the Indian Ocean the clouds thin out, and the blue underneath begins to change colour.",
+      "readout": { "type": "alt", "value": 10600 }, "height": 170, "pos": "left",
+      "marker": { "label": "Indian Ocean", "value": "4°10′N 73°30′E", "x": 62, "y": 58 },
+      "scenes": [ { "id": "arrival-clouds", "type": "video", "source": "00 Arrival/00-arrival-clouds-from-plane-window-mixkit-7179.mp4", "trim": [0, 17], "focus": 0.35 } ]
+    },
+    {
+      "id": "atolls", "title": "The Atolls", "line": "From the seaplane window: islands drawn in white sand, ringed by every shade of turquoise.",
+      "readout": { "type": "alt", "value": 450 }, "height": 170, "pos": "right",
+      "marker": { "label": "House reef", "value": "Lagoon 1–2 m deep", "x": 30, "y": 38 },
+      "scenes": [ { "id": "atolls-island", "type": "video", "source": "01 The Atolls/01-atolls-island-turquoise-sea-mixkit-2891.mp4", "trim": [0, 5.6], "focus": 0.3 },
+                  { "id": "atolls-approach", "type": "video", "source": "03 The Island/03-island-pier-and-bungalows-mixkit-2901.mp4", "trim": [0, 11.8], "focus": 0.55 } ]
+    },
+    {
+      "id": "landing", "title": "Landing", "line": "A soft splash, a slow taxi to the jetty, and the engines go quiet. Shoes off.",
+      "readout": { "type": "alt", "value": 0 }, "height": 220, "pos": "left",
+      "marker": { "label": "Seaplane transfer", "value": "35 min from Malé", "x": 22, "y": 52 },
+      "scenes": [ { "id": "landing-arrive", "type": "video", "source": "02 Landing/02-landing-water-plane-arriving-mixkit-2882.mp4", "trim": [0, 12.7], "focus": 0.3 },
+                  { "id": "landing-guests", "type": "video", "source": "02 Landing/02-landing-tourists-off-water-plane-mixkit-2885.mp4", "trim": [0, 12.2], "focus": 0.45 } ]
+    },
+    {
+      "id": "island", "title": "The Island", "line": "A wooden jetty, warm under bare feet. Your villa stands over the water at the end of it.",
+      "readout": { "type": "time", "value": "14:00" }, "height": 200, "pos": "right",
+      "marker": { "label": "Overwater villa", "value": "Steps into the lagoon", "x": 50, "y": 36 },
+      "scenes": [ { "id": "island-jetty", "type": "image", "source": "03 The Island/03-island-boardwalk-pexels-38238.jpg", "zoom": [1.0, 1.42], "origin": "52% 42%", "focus": 0.52 },
+                  { "id": "island-villa", "type": "image", "source": "03 The Island/03-island-villa-aerial-pexels-3155693.jpg", "zoom": [1.18, 1.0], "origin": "40% 50%", "focus": 0.2 } ]
+    },
+    {
+      "id": "surf", "title": "The Surf Break", "line": "On the outer reef the swell lines up in long, clean walls. Paddle out — or just watch.",
+      "readout": { "type": "time", "value": "16:30" }, "height": 190, "pos": "left",
+      "marker": { "label": "Swell", "value": "1.5 m · offshore", "x": 58, "y": 50 },
+      "scenes": [ { "id": "surf-wave", "type": "video", "source": "04 The Surf Break/04-surf-aerial-surfer-on-waves-mixkit-36924-720p.mp4", "trim": [3, 24], "focus": 0.55 } ]
+    },
+    {
+      "id": "sunset", "title": "Sunset", "line": "The sky catches fire, the palms turn black, and the whole island stops to look.",
+      "readout": { "type": "time", "value": "18:20" }, "height": 180, "pos": "right",
+      "marker": { "label": "Sunset", "value": "18:07 · 282° W", "x": 40, "y": 30 },
+      "scenes": [ { "id": "sunset-palms", "type": "video", "source": "05 Sunset/05-sunset-beach-mixkit-2165.mp4", "trim": [0, 17], "focus": 0.6 } ]
+    },
+    {
+      "id": "journey", "title": "Your Journey", "readout": { "type": "time", "value": "18:40" },
+      "scenes": [ { "id": "journey-lagoon", "type": "loop", "source": "06 Your Journey/06-journey-turquoise-sea-aerial-mixkit-2894.mp4", "trim": [0, 13.4], "focus": 0.5 } ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+---
+import site from '../data/site.json';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { waLink, igLink } from './WhatsApp';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  { href: '/about', label: 'About' },
+  { href: '/services', label: 'Services' },
+  { href: '/guides', label: 'Destination Guides' },
+  { href: '/monthly', label: `${site.name} Monthly` },
+  { href: '/contact', label: 'Contact' },
+];
+const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header class="site-header" data-header>
+  <div class="header-inner">
+    <Logo />
+    <nav class="main-nav" aria-label="Main">
+      <ul>
+        {nav.map((n) => <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <a class="icon-btn hide-md" href={igLink()} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>
+      <a class="icon-btn" href={waLink()} target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><Icon name="whatsapp" /></a>
+      <button class="btn btn--sm" type="button" data-book>Book now</button>
+      <button class="icon-btn burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu" data-burger><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="mobile-menu" id="mobile-menu" data-mobile-menu aria-hidden="true">
+  <ul>
+    <li><a href="/">Home <small>00</small></a></li>
+    {nav.map((n, i) => <li><a href={n.href}>{n.label} <small>{String(i + 1).padStart(2, '0')}</small></a></li>)}
+  </ul>
+  <div class="mm-foot">
+    <a class="btn btn--wa" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp</a>
+    <a class="btn btn--light" href={igLink()} target="_blank" rel="noopener"><Icon name="instagram" /> Instagram</a>
+  </div>
+</div>

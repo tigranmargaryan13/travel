@@ -1,0 +1,5 @@
+[
+  { "id": "seaplane-honeymoon", "title": "Seven Nights Above the Lagoon", "kicker": "Honeymoon · Baa Atoll", "nights": 7, "price": "from $6,800 / couple", "text": "Seaplane arrival, overwater villa with private pool, sandbank dinner and a manta snorkel at Hanifaru.", "service": "Honeymoon packages", "art": "villa" },
+  { "id": "reef-and-blue", "title": "Reef & Blue Dive Week", "kicker": "Diving · South Ari", "nights": 6, "price": "from $2,950 / person", "text": "Ten guided dives along the South Ari channels with a whale-shark day and house-reef night dives.", "service": "Diving & snorkelling", "art": "reef" },
+  { "id": "family-lagoon", "title": "Lagoon Days for Families", "kicker": "Family · North Malé", "nights": 8, "price": "from $5,400 / family", "text": "Short speedboat transfer, beach villa with a shallow lagoon, kids' club and a turtle snorkel trip.", "service": "Family holidays", "art": "lagoon" }
+]

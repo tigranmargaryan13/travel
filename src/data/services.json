@@ -1,0 +1,9 @@
+[
+  { "id": "resort-stays", "icon": "villa", "title": "Luxury resort stays", "text": "Hand-picked island resorts matched to how you travel — barefoot hideaways, design-led retreats or all-inclusive ease.", "from": "From $420 / night" },
+  { "id": "honeymoon", "icon": "heart", "title": "Honeymoon packages", "text": "Overwater villas, sandbank dinners and sunset dhoni cruises, timed around the quietest weeks of the season.", "from": "From $3,900 / couple" },
+  { "id": "diving", "icon": "mask", "title": "Diving & snorkelling", "text": "Liveaboards and house-reef resorts chosen for manta seasons, whale-shark channels and calm learning lagoons.", "from": "From $180 / dive day" },
+  { "id": "family", "icon": "family", "title": "Family holidays", "text": "Resorts with kids' clubs, shallow lagoons and connecting villas — plus transfers that work with nap times.", "from": "From $2,600 / family" },
+  { "id": "transfers", "icon": "plane", "title": "Seaplane & speedboat transfers", "text": "Scenic seaplane flights and private speedboats, booked in sync with your international arrival.", "from": "From $290 / person" },
+  { "id": "visa-flights", "icon": "passport", "title": "Visa & flight assistance", "text": "Arrival requirements, Traveller Declaration, flight routing and connections — handled before you pack.", "from": "Included with every booking" },
+  { "id": "yacht", "icon": "yacht", "title": "Private yacht & excursions", "text": "Private yacht days, sandbank picnics, local-island visits and night fishing with a Maldivian crew.", "from": "From $1,200 / day" }
+]

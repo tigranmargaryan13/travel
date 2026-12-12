@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Cover from '../../components/Cover.astro';
+import NewsletterForm from '../../components/NewsletterForm.astro';
+import site from '../../data/site.json';
+const posts = (await getCollection('monthly', (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const cats = [...new Set(posts.map((p) => p.data.category))];
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const [lead, ...rest] = posts;
+---
+<Base title={`${site.name} Monthly`} description={`${site.name} Monthly — stories, seasons and practical tips for travelling the Maldives.`}>
+  <PageHero eyebrow={`${site.name} Monthly`} title="Notes from the islands." lede="Seasons, openings, ocean news and the small things that make a Maldives trip better — written by our planners and guides." />
+  <section class="section" style="padding-top:24px">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Filter by category">
+        <button class="chip is-on" type="button" data-filter="all">All</button>
+        {cats.map((c) => <button class="chip" type="button" data-filter={c}>{c}</button>)}
+      </div>
+      {lead && (
+        <article class="lead card reveal" data-cat={lead.data.category}>
+          <div class="card-media"><Cover cover={lead.data.cover} art={lead.data.art} seed={lead.id} alt={lead.data.title} eager /></div>
+          <div class="card-body">
+            <div class="card-meta"><span class="eyebrow">{lead.data.category}</span><time class="eyebrow muted" datetime={lead.data.date.toISOString()}>{fmt(lead.data.date)}</time></div>
+            <h2><a class="stretched" href={`/monthly/${lead.id}`} style="text-decoration:none">{lead.data.title}</a></h2>
+            <p>{lead.data.description}</p>
+            <span class="link-arrow" style="align-self:flex-start;margin-top:12px">Read the story</span>
+          </div>
+        </article>
+      )}
+      <div class="grid grid-3" style="margin-top:28px">
+        {rest.map((p) => (
+          <article class="card reveal" data-cat={p.data.category}>
+            <div class="card-media"><Cover cover={p.data.cover} art={p.data.art} seed={p.id} alt={p.data.title} /></div>
+            <div class="card-body">
+              <div class="card-meta"><span class="eyebrow">{p.data.category}</span><time class="eyebrow muted" datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time></div>
+              <h3><a class="stretched" href={`/monthly/${p.id}`} style="text-decoration:none">{p.data.title}</a></h3>
+              <p>{p.data.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="section section--deep">
+    <div class="wrap grid grid-2" style="align-items:center">
+      <div><span class="eyebrow" style="color:var(--lagoon)">Newsletter</span><h2 style="margin-top:14px">One letter a month, from the lagoon.</h2><p class="muted">Manta forecasts, new resort openings and partner offers before anyone else. Unsubscribe any time.</p></div>
+      <NewsletterForm id="monthly-nl" light />
+    </div>
+  </section>
+</Base>
+<style is:global>
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .chip { border: 1.5px solid var(--line); background: #fff; border-radius: 40px; padding: 8px 16px; cursor: pointer; font-weight: 700; font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; }
+  .chip.is-on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .lead { display: grid; grid-template-columns: 1.3fr 1fr; }
+  .lead .card-media { aspect-ratio: auto; min-height: 360px; }
+  .lead .card-body { padding: clamp(24px, 4vw, 48px); justify-content: center; }
+  .lead h2 { font-size: clamp(1.8rem, 3.4vw, 2.8rem); margin: 6px 0; }
+  @media (max-width: 800px) { .lead { grid-template-columns: 1fr; } .lead .card-media { min-height: 0; aspect-ratio: 4/3; } }
+  [data-cat].is-hidden { display: none; }
+</style>
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  chips.forEach((c) => c.addEventListener('click', () => {
+    chips.forEach((x) => x.classList.toggle('is-on', x === c));
+    const f = c.dataset.filter;
+    document.querySelectorAll<HTMLElement>('article[data-cat]').forEach((a) => a.classList.toggle('is-hidden', f !== 'all' && a.dataset.cat !== f));
+  }));
+</script>

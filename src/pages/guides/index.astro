@@ -1,0 +1,55 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Cover from '../../components/Cover.astro';
+import MaldivesMap from '../../components/MaldivesMap.astro';
+import Icon from '../../components/Icon.astro';
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Destination Guides" description="Maldives destination guides by atoll: best season, what to do, where to stay and how to get there.">
+  <PageHero eyebrow="Destination guides" title="Twenty-six atolls. Start with these." lede="Each atoll has its own season, its own reefs and its own pace. Our guides tell you when to go, what to do and where to stay." />
+  <section class="section" style="padding-top:24px">
+    <div class="wrap guides-layout">
+      <div class="map-col reveal">
+        <MaldivesMap pins={guides.map((g) => ({ lat: g.data.lat, lon: g.data.lon, label: g.data.title.replace(' Atoll', ''), href: `/guides/${g.id}` }))} class="guides-map" />
+      </div>
+      <div class="grid" style="gap:24px">
+        {guides.map((g) => (
+          <article class="card guide-card reveal">
+            <div class="card-media"><Cover cover={g.data.cover} art={g.data.art} seed={g.id} alt={g.data.title} /></div>
+            <div class="card-body">
+              <span class="eyebrow" style="color:var(--turq-deep)">{g.data.region}</span>
+              <h3><a class="stretched" href={`/guides/${g.id}`} style="text-decoration:none">{g.data.title}</a></h3>
+              <p>{g.data.summary}</p>
+              <dl class="facts">
+                <div><dt><Icon name="sun" /> Best season</dt><dd>{g.data.bestSeason}</dd></div>
+                <div><dt><Icon name="pin" /> Map</dt><dd>{g.data.lat.toFixed(2)}°N {g.data.lon.toFixed(2)}°E</dd></div>
+              </dl>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+<style is:global>
+  .guides-layout { display: grid; grid-template-columns: 300px 1fr; gap: clamp(24px, 5vw, 72px); align-items: start; }
+  .map-col { position: sticky; top: calc(var(--header-h) + 24px); background: var(--mist); padding: 20px; }
+  .guides-map { width: 100%; height: auto; max-height: calc(100vh - var(--header-h) - 90px); }
+  .guide-card { display: grid; grid-template-columns: 1fr 1.2fr; }
+  .guide-card .card-media { aspect-ratio: auto; min-height: 260px; }
+  .facts { margin: 8px 0 0; display: grid; gap: 8px; font-size: 0.92rem; }
+  .facts div { display: grid; grid-template-columns: 130px 1fr; gap: 10px; }
+  .facts dt { display: flex; gap: 6px; align-items: center; font-weight: 700; font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase; }
+  .facts dt svg { width: 16px; height: 16px; color: var(--turq-deep); }
+  .facts dd { margin: 0; color: var(--ink-soft); }
+  @media (max-width: 900px) {
+    .guides-layout { grid-template-columns: 1fr; }
+    .map-col { position: relative; top: 0; display: flex; justify-content: center; }
+    .guides-map { max-height: 420px; width: auto; }
+    .guide-card { grid-template-columns: 1fr; }
+    .guide-card .card-media { aspect-ratio: 16/10; min-height: 0; }
+    .facts div { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>

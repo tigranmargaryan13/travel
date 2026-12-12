@@ -1,0 +1,49 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BookingModal from '../components/BookingModal.astro';
+
+interface Props { title?: string; description?: string; scene?: boolean; bodyClass?: string; ogType?: string }
+const { title, description = site.description, scene = false, bodyClass = '', ogType = 'website' } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} — Maldives Travel Agency`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'TravelAgency', name: site.name, url: site.url,
+  email: site.email, telephone: site.phone, description: site.description,
+  address: { '@type': 'PostalAddress', streetAddress: site.address[0], addressLocality: 'Malé', addressCountry: 'MV' },
+  sameAs: [`https://instagram.com/${site.instagram}`],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content={scene ? '#cfe6ee' : '#ffffff'} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site ?? site.url).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <slot name="head" />
+  </head>
+  <body class={`${scene ? 'is-scene' : 'is-page'} ${bodyClass}`}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <BookingModal />
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

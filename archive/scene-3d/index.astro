@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Art from '../components/Art.astro';
+import Logo from '../components/Logo.astro';
+import site from '../data/site.json';
+import tours from '../data/tours.json';
+import { waLink } from '../components/WhatsApp';
+import '../styles/descent.css';
+
+const chapters = [
+  { id: 'arrival', title: 'Arrival', alt: '1,200 m', line: 'Above the clouds the engines hum, and somewhere below the Indian Ocean is waiting in every shade of blue.', pos: 'left' },
+  { id: 'atolls', title: 'The Atolls', alt: '600 m', line: 'Rings of coral drawn on deep water — as if someone dropped a string of pearls into ink.', pos: 'right' },
+  { id: 'lagoon', title: 'The Lagoon', alt: '50 m', line: 'The blue turns to glass. Sandbanks surface, and villas stand on stilts above the shallows.', pos: 'left' },
+  { id: 'sea-level', title: 'Sea Level', alt: '0 m', line: 'Bare feet on warm timber. The sun goes down slowly, the way everything does here.', pos: 'right' },
+  { id: 'house-reef', title: 'House Reef', alt: '−5 m', line: 'Five metres down the light breaks into ribbons, and the reef is suddenly loud with colour.', pos: 'left' },
+  { id: 'drop-off', title: 'The Drop-off', alt: '−30 m', line: 'The reef falls away into blue. Something vast and graceful passes by, unhurried.', pos: 'right' },
+];
+const markers = [
+  { k: 'plane', from: 0, to: 0.55, t: 'Seaplane', v: '4°19′N 73°18′E' },
+  { k: 'atoll', from: 0.75, to: 1.35, t: 'Atoll rim', v: '4°10′N 73°30′E' },
+  { k: 'atoll2', from: 0.8, to: 1.3, t: 'Outer atoll', v: '4°02′N 73°21′E' },
+  { k: 'resort', from: 1.7, to: 2.35, t: 'Villa island', v: '4°08′N 73°29′E' },
+  { k: 'sun', from: 2.75, to: 3.3, t: 'Sunset', v: '18:07 · 282° W' },
+  { k: 'reef', from: 3.75, to: 4.35, t: 'House reef', v: '4°08′N 73°29′E' },
+  { k: 'manta', from: 4.7, to: 5.45, t: 'Reef manta', v: 'Mobula alfredi' },
+];
+---
+<Base scene title="Descend into the Maldives" description={`${site.name} — a Maldives travel agency. Descend from the seaplane to the house reef, then plan resort stays, honeymoons, diving trips and transfers with us.`}>
+  <canvas class="scene-canvas" data-scene aria-hidden="true"></canvas>
+  <div class="scene-fallback" aria-hidden="true"><i class="f-sky"></i><i class="f-lagoon"></i><i class="f-deep"></i></div>
+
+  <div class="loader" data-loader role="status" aria-live="polite">
+    <div class="loader-inner">
+      <Logo showText={false} />
+      <p class="loader-status" data-loader-status>Preparing the descent…</p>
+      <div class="loader-track"><span data-loader-bar></span></div>
+    </div>
+  </div>
+
+  <aside class="rail" aria-label="Descent progress">
+    <span class="rail-end"><Icon name="plane" /></span>
+    <div class="rail-track">
+      <span class="rail-water"><Icon name="wave" /></span>
+      {chapters.concat([{ id: 'journey', title: 'Your Journey', alt: '', line: '', pos: '' }]).map((c, i) => (
+        <button class="rail-tick" type="button" data-rail-tick={i} style={`--i:${i}`} aria-label={`Go to ${String(i).padStart(2, '0')} ${c.title}`}><span>{String(i).padStart(2, '0')}</span></button>
+      ))}
+      <div class="rail-marker" data-rail-marker>
+        <span class="rail-dot"></span>
+        <span class="rail-readout"><small data-rail-label>Altitude</small><b data-rail-value>1,200 m</b></span>
+      </div>
+    </div>
+    <span class="rail-end"><Icon name="fish" /></span>
+  </aside>
+
+  <div class="markers" aria-hidden="true">
+    {markers.map((m) => <div class="marker" data-marker={m.k} data-from={m.from} data-to={m.to}><i></i><span><small>{m.t}</small>{m.v}</span></div>)}
+  </div>
+
+  <button class="cue" type="button" data-cue><span>Scroll to descend</span><i></i></button>
+  <div class="scene-controls">
+    <button class="ctrl" type="button" data-sound aria-pressed="false" aria-label="Ambient sound"><Icon name="sound-off" class="i-off" /><Icon name="sound-on" class="i-on" /><span>Sound</span></button>
+    <button class="ctrl resurface" type="button" data-resurface><Icon name="up" /><span>Resurface</span></button>
+  </div>
+
+  <div class="descent" data-descent>
+    {chapters.map((c, i) => (
+      <section class={`chapter chapter--${c.pos}`} id={c.id} data-chapter aria-labelledby={`${c.id}-t`}>
+        <div class="chapter-sticky">
+          <div class="chapter-text" data-chapter-text>
+            <p class="chapter-meta"><span class="num">{String(i).padStart(2, '0')}</span><span class="bar"></span><span>{c.alt}</span></p>
+            {i === 0
+              ? <h1 id={`${c.id}-t`}>{c.title}<span class="visually-hidden"> — descend into the Maldives with {site.name}</span></h1>
+              : <h2 id={`${c.id}-t`}>{c.title}</h2>}
+            <p class="chapter-line">{c.line}</p>
+            {i === 0 && <p class="chapter-kicker">{site.name} · Maldives travel, from the sky to the reef</p>}
+          </div>
+        </div>
+      </section>
+    ))}
+    <section class="chapter journey" id="journey" data-chapter aria-labelledby="journey-t">
+      <div class="wrap">
+        <p class="chapter-meta" data-reveal><span class="num">06</span><span class="bar"></span><span>Your journey</span></p>
+        <h2 id="journey-t" data-reveal>Your Journey</h2>
+        <p class="chapter-line" data-reveal>You've seen the way down. Now let us plan the way there — flights, transfers, the right island and the right villa.</p>
+        <div class="tour-grid">
+          {tours.map((t, i) => (
+            <article class="tour" data-reveal>
+              <div class="tour-media"><Art variant={t.art} seed={i + 3} label={t.title} /></div>
+              <div class="tour-body">
+                <span class="eyebrow">{t.kicker}</span>
+                <h3>{t.title}</h3>
+                <p>{t.text}</p>
+                <div class="tour-foot">
+                  <span class="tour-price"><b>{t.nights} nights</b> · {t.price}</span>
+                  <button class="btn btn--light btn--sm" type="button" data-book={t.title}>Book now</button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div class="journey-cta" data-reveal>
+          <button class="btn btn--light" type="button" data-book>Book now <Icon name="arrow" /></button>
+          <a class="btn btn--wa" href={waLink()} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp us</a>
+          <a class="link-arrow" href="/services">All services <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/scene/index';
+</script>

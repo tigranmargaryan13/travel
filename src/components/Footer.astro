@@ -1,0 +1,51 @@
+---
+import site from '../data/site.json';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import NewsletterForm from './NewsletterForm.astro';
+import { waLink, igLink } from './WhatsApp';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <Logo />
+        <p style="margin-top:18px;max-width:30ch;opacity:.8">{site.tagline}</p>
+        <div class="footer-social">
+          <a class="icon-btn" href={igLink()} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" /></a>
+          <a class="icon-btn" href={waLink()} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="whatsapp" /></a>
+        </div>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="/">The Descent</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/services">Services</a></li>
+          <li><a href="/guides">Destination Guides</a></li>
+          <li><a href="/monthly">{site.name} Monthly</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a></li>
+          <li><a href={waLink()} target="_blank" rel="noopener">WhatsApp chat</a></li>
+          <li style="opacity:.75">{site.address.join(', ')}</li>
+        </ul>
+      </div>
+      <div>
+        <h4>{site.name} Monthly</h4>
+        <p style="opacity:.8;margin-bottom:16px">One letter a month: seasons, openings, manta forecasts. No spam.</p>
+        <NewsletterForm id="footer-nl" light />
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {year} {site.name}. All rights reserved.</span>
+      <span>Made for the lagoon · 4°10′N 73°30′E</span>
+    </div>
+  </div>
+</footer>
